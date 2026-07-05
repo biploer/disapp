@@ -10,7 +10,7 @@ build-app:
 .PHONY: build-templ
 build-templ:
 	go get -u github.com/a-h/templ
-	go run github.com/a-h/templ/cmd/templ@latest generate
+	go run github.com/a-h/templ/cmd/templ@v0.3.1020 generate
 
 .PHONY: build-css
 build-css:
