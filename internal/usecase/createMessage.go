@@ -14,7 +14,7 @@ func (m Message) CreateMessage(input *dto.CreateMessageInput) (dto.CreateMessage
 		return output, fmt.Errorf("create message: %v", err)
 	}
 
-	if input.Duration != 0 {
+	if input.Duration > 0 {
 		duration = input.Duration
 	}
 

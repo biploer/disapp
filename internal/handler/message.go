@@ -7,6 +7,7 @@ import (
 	"burning-notes/internal/view/preshow"
 	"fmt"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/google/uuid"
@@ -20,14 +21,24 @@ type messageHandler struct {
 
 func (m messageHandler) createMessage(w http.ResponseWriter, r *http.Request) error {
 	msg := r.FormValue("msg")
-	durationStr := r.FormValue("dur")
+	formDur := r.FormValue("duration")
+
+	ms, err := strconv.Atoi(formDur)
+	if err != nil {
+		respondWithError(w, http.StatusBadRequest, "Incorrect duration input")
+		return fmt.Errorf("invalid value of duration while handle creating message: %v", err)
+	}
+
+	durStr := ""
+	if ms > 0 {
+		durStr = fmt.Sprintf("%vms", ms)
+	}
 
 	var dur time.Duration
-	if durationStr != "" {
+	if durStr != "" {
 		var err error
-		if dur, err = time.ParseDuration(durationStr); err != nil {
-			w.WriteHeader(http.StatusBadRequest)
-			w.Write([]byte("Unsaported type of duration"))
+		if dur, err = time.ParseDuration(durStr); err != nil {
+			respondWithError(w, http.StatusInternalServerError, "Internal Server Error")
 			return fmt.Errorf("invalid value of duration while handle creating message: %v", err)
 		}
 	}
@@ -39,8 +50,7 @@ func (m messageHandler) createMessage(w http.ResponseWriter, r *http.Request) er
 
 	output, err := m.message.CreateMessage(&input)
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte("Error occured while saving your message"))
+		respondWithError(w, http.StatusInternalServerError, "Internal Server Error")
 		return fmt.Errorf("handling create message: %v", err)
 	}
 
