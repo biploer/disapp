@@ -10,3 +10,4 @@ tmp/
 web/node_modules/
 web/public/assets/*.css
 *_templ.txt
+*_templ.go
