@@ -4,40 +4,84 @@ import "burning-notes/internal/view/layout"
 
 templ Index() {
 	@layout.Base(layout.BaseProps{Title: "burning-note"}) {
-        <section class="flex mb-10 justify-center">
-            <p class="w-11/12 text-center">
-                Данный сервис позволяет отправлять любые сообщения, которые будут 
-                <s class="text-error">уничтожены</s>
-                сожжены сразу после прочтения или если истечет таймер
-            </p>
-        </section>
-        <section class="flex flex-row w-auto min-h-[360px]">
-            @flame()
-            @form()
-        </section>
+		<section class="flex mb-10 justify-center">
+			<p class="w-11/12 text-center">
+				Данный сервис позволяет отправлять любые сообщения, которые будут 
+				<s class="text-error">уничтожены</s>
+				сожжены сразу после прочтения или если истечет таймер
+			</p>
+		</section>
+		<section class="flex flex-row w-auto min-h-[360px]">
+			@flame()
+			@form()
+		</section>
 	}
 }
 
 templ flame() {
-    <div class="flex-1 flex items-center">
-        <style>
+	<div class="flex-1 flex items-center">
+		<style>
         </style>
-        <div class="flame">
-            <div class="flame_before"></div>
-            <div class="flame_after"></div>
-        </div>
-    </div>
+		<div class="flame">
+			<div class="flame_before"></div>
+			<div class="flame_after"></div>
+		</div>
+	</div>
 }
 
 templ form() {
-    <div class="flex-none max-md:mx-4" id="messages">
-        <form>
-            <textarea class="textarea textarea-accent opacity-60 h-64"
-                name="msg"
-                id="msg"
-                placeholder="Ваше сообщение, которое исчезнет после одного просмотра"
-                autocomplete="off"></textarea>
-            <button class="btn btn-block my-3 max-w-52" hx-post="/api/messages" hx-target="#messages">Отправить</button>
-        </form>
-    </div>
+	<div class="flex-none max-md:mx-4" id="messages">
+		<form 
+            hx-on::config-request="
+                const h = parseInt(event.detail.parameters.hours) || 0;
+                const m = parseInt(event.detail.parameters.minutes) || 0;
+                event.detail.parameters.duration = (h * 3600 + m * 60) * 1000;
+                delete event.detail.parameters.hours;
+                delete event.detail.parameters.minutes;
+            ">
+			<textarea
+				class="textarea validator textarea-accent opacity-60 h-50  w-xs"
+				name="msg"
+				id="msg"
+				placeholder="Ваше сообщение, которое исчезнет после одного просмотра"
+				autocomplete="off"
+			></textarea>
+			<fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-3">
+				<legend class="fieldset-legend">Настройки</legend>
+				<div class="join">
+					<div>
+						<input
+							name="hours"
+							type="number"
+							class="input join-item validator w-20"
+							required
+							placeholder="Часы"
+							min="0"
+							max="23"
+							title="От 0 до 23 часов"
+						/>
+						// <span class="validator-hint indicator-item badge">Должно быть от 0 до 23 часов</span>
+					</div>
+					<div>
+						<input
+							name="minutes"
+							type="number"
+							class="input join-item validator w-20"
+							required
+							placeholder="Мин."
+							min="0"
+							max="59"
+                            value="30"
+							title="От 0 до 59 минут"
+						/>
+						// <span class="validator-hint indicator-item badge">Должно быть от 0 до 59 минут</span>
+					</div>
+				</div>
+				<p>Время до автоматического очищения сообщения</p>
+			</fieldset>
+			<div>
+				<button class="btn btn-block my-3 max-w-52" hx-post="/api/messages" hx-target="#messages">Отправить</button>
+			</div>
+		</form>
+	</div>
 }
